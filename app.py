@@ -1,5 +1,5 @@
 # ==============================================================================
-# APLICAÇÃO WEB: REGTECH INTELLIGENCE HUB (V1.2 - UX EXECUTIVE LIGHT)
+# APLICAÇÃO WEB: REGTECH INTELLIGENCE HUB (V1.3 - BUSCA INTELIGENTE DE ARQUIVOS)
 # Paleta: Branco Neutro (#FFFFFF) + Roxo Corporativo (#7C3AED / #5B21B6)
 # ==============================================================================
 
@@ -20,18 +20,13 @@ st.set_page_config(
 
 st.markdown("""
     <style>
-    /* Fundo geral limpo */
     .main {
         background-color: #FFFFFF;
     }
-    
-    /* Estilização minimalista da barra lateral */
     section[data-testid="stSidebar"] {
         background-color: #F8FAFC;
         border-right: 1px solid #E2E8F0;
     }
-
-    /* Cartões de KPIs com sombra suave e borda sutil */
     div[data-testid="metric-container"] {
         background-color: #FFFFFF;
         border: 1px solid #E2E8F0;
@@ -40,8 +35,6 @@ st.markdown("""
         border-radius: 12px;
         box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
-
-    /* Banner principal com gradiente roxo sofisticado */
     .hero-banner {
         background: linear-gradient(135deg, #4C1D95 0%, #7C3AED 100%);
         padding: 28px 32px;
@@ -74,8 +67,6 @@ st.markdown("""
         margin-top: 8px;
         font-weight: 400;
     }
-
-    /* Badge minimalista na sidebar */
     .source-item {
         background-color: #FFFFFF;
         border: 1px solid #E2E8F0;
@@ -91,13 +82,26 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------------------
-# 2. CARREGAMENTO DAS BASES PROCESSADAS
+# 2. CARREGAMENTO INTELIGENTE (ACEITA ARQUIVOS NA RAIZ OU EM dados_portal/)
 # ------------------------------------------------------------------------------
+def localizar_caminho(nome_arquivo):
+    """Procura o arquivo tanto solto na raiz quanto dentro da pasta dados_portal/."""
+    if os.path.exists(nome_arquivo):
+        return nome_arquivo
+    caminho_subpasta = os.path.join("dados_portal", nome_arquivo)
+    if os.path.exists(caminho_subpasta):
+        return caminho_subpasta
+    return None
+
 @st.cache_data
 def carregar_bases():
-    df_risco = pd.read_pickle("dados_portal/cruzamento_risco.pkl") if os.path.exists("dados_portal/cruzamento_risco.pkl") else pd.DataFrame()
-    df_tab_a = pd.read_pickle("dados_portal/top50_bancadas.pkl") if os.path.exists("dados_portal/top50_bancadas.pkl") else pd.DataFrame()
-    df_tab_b = pd.read_pickle("dados_portal/top50_individuais.pkl") if os.path.exists("dados_portal/top50_individuais.pkl") else pd.DataFrame()
+    arq_risco = localizar_caminho("cruzamento_risco.pkl")
+    arq_tab_a = localizar_caminho("top50_bancadas.pkl")
+    arq_tab_b = localizar_caminho("top50_individuais.pkl")
+
+    df_risco = pd.read_pickle(arq_risco) if arq_risco else pd.DataFrame()
+    df_tab_a = pd.read_pickle(arq_tab_a) if arq_tab_a else pd.DataFrame()
+    df_tab_b = pd.read_pickle(arq_tab_b) if arq_tab_b else pd.DataFrame()
     return df_risco, df_tab_a, df_tab_b
 
 df_risco, df_tab_a, df_tab_b = carregar_bases()
